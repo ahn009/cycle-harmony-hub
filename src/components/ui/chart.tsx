@@ -96,16 +96,34 @@ interface ChartTooltipContentProps extends React.ComponentPropsWithoutRef<"div">
   nameKey?: string;
   labelKey?: string;
   payload?: Array<{
-    name?: any;
-    value?: any;
+    name?: string;
+    value?: number | string;
     dataKey?: string;
     color?: string;
-    payload?: any;
+    payload?: Record<string, unknown>;
   }>;
   active?: boolean;
   label?: string;
-  labelFormatter?: (value: any, payload: any[]) => React.ReactNode;
-  formatter?: (value: any, name: string, item: any, index: number, payload: any) => React.ReactNode;
+  labelFormatter?: (value: string, payload: Array<{
+    name?: string;
+    value?: number | string;
+    dataKey?: string;
+    color?: string;
+    payload?: Record<string, unknown>;
+  }>) => React.ReactNode;
+  formatter?: (value: number | string, name: string, item: {
+    name?: string;
+    value?: number | string;
+    dataKey?: string;
+    color?: string;
+    payload?: Record<string, unknown>;
+  }, index: number, payload: Array<{
+    name?: string;
+    value?: number | string;
+    dataKey?: string;
+    color?: string;
+    payload?: Record<string, unknown>;
+  }>) => React.ReactNode;
   color?: string;
   labelClassName?: string;
 }
@@ -247,7 +265,7 @@ interface ChartLegendContentProps extends React.ComponentProps<"div"> {
   hideIcon?: boolean;
   nameKey?: string;
   payload?: Array<{
-    value?: any;
+    value?: string | number;
     color?: string;
     dataKey?: string;
   }>;
@@ -298,7 +316,11 @@ const ChartLegendContent = React.forwardRef<
 ChartLegendContent.displayName = "ChartLegend";
 
 // Helper to extract item config from a payload.
-function getPayloadConfigFromPayload(config: ChartConfig, payload: any, key: string) {
+function getPayloadConfigFromPayload(
+  config: ChartConfig,
+  payload: Record<string, unknown> | null | undefined,
+  key: string
+) {
   if (typeof payload !== "object" || payload === null) {
     return undefined;
   }
